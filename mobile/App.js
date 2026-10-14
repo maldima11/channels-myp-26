@@ -459,14 +459,8 @@ export default function App() {
       setLoginError('Please choose a username and password.');
       return;
     }
-    if (cleanPass.length > 8) {
-      setLoginError('Password is limited to 8 characters maximum.');
-      return;
-    }
-    const hasLetter = /[a-zA-Z]/.test(cleanPass);
-    const hasNumber = /[0-9]/.test(cleanPass);
-    if (!hasLetter || !hasNumber) {
-      setLoginError('Password must contain mixed characters (both letters and numbers, max 8 chars). Or tap "Create 8-Char Password".');
+    if (cleanPass.length !== 8) {
+      setLoginError('Password must be an 8-character phrase (exactly 8 characters).');
       return;
     }
 
@@ -1017,18 +1011,9 @@ Security Signature: Authorized Agritex Officer System Log Verification
                   autoCorrect={false}
                 />
 
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, marginBottom: 6 }}>
-                  <Text style={[styles.label, { marginBottom: 0 }, isLightTheme && styles.labelLight]}>
-                    Password (Max 8 Chars, Mixed)
-                  </Text>
-                  <TouchableOpacity 
-                    style={[styles.genPassBtn, isLightTheme && styles.genPassBtnLight]} 
-                    onPress={generateMixedPassword}
-                    activeOpacity={0.7}
-                  >
-                    <Text style={styles.genPassBtnText}>Generate 8-Char Password</Text>
-                  </TouchableOpacity>
-                </View>
+                <Text style={[styles.label, { marginTop: 12, marginBottom: 6 }, isLightTheme && styles.labelLight]}>
+                  Password (8-Character Phrase)
+                </Text>
 
                 <View style={styles.passwordWrapper}>
                   <TextInput
@@ -1039,7 +1024,7 @@ Security Signature: Authorized Agritex Officer System Log Verification
                     }}
                     maxLength={8}
                     secureTextEntry={!isRegPasswordVisible}
-                    placeholder="Max 8 chars (letters + numbers)"
+                    placeholder="Enter 8-character phrase"
                     placeholderTextColor={isLightTheme ? "#94a3b8" : "#64748b"}
                     autoCapitalize="none"
                     autoCorrect={false}
@@ -1055,13 +1040,10 @@ Security Signature: Authorized Agritex Officer System Log Verification
                   </TouchableOpacity>
                 </View>
 
-                {/* Real-time Password Character & Mixed Status Indicator */}
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: -8, marginBottom: 12, paddingHorizontal: 4 }}>
+                {/* Real-time 8-Character Phrase Length Indicator */}
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4, marginBottom: 12, paddingHorizontal: 4 }}>
                   <Text style={{ fontSize: 11, color: regPassword.length === 8 ? '#10b981' : (isLightTheme ? '#64748b' : '#94a3b8') }}>
-                    Length: {regPassword.length}/8 {regPassword.length === 8 ? '(Max Limit)' : ''}
-                  </Text>
-                  <Text style={{ fontSize: 11, color: (/[a-zA-Z]/.test(regPassword) && /[0-9]/.test(regPassword)) ? '#10b981' : '#f59e0b' }}>
-                    {(/[a-zA-Z]/.test(regPassword) && /[0-9]/.test(regPassword)) ? 'Mixed characters valid' : 'Requires letters & numbers'}
+                    Length: {regPassword.length}/8 characters {regPassword.length === 8 ? '(Valid 8-char phrase)' : '(Must be exactly 8 characters)'}
                   </Text>
                 </View>
 
