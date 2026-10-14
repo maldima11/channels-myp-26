@@ -1,6 +1,15 @@
 const isVercelDeployment = window.location.hostname.endsWith('vercel.app');
-const activeHostName = (window.location.hostname === 'localhost') ? 'localhost' : (window.location.hostname || '127.0.0.1');
-const BASE_API_URL = isVercelDeployment ? '' : `http://${activeHostName}:5000`;
+
+function getResolvedBaseApiUrl() {
+    if (isVercelDeployment) return '';
+    if (window.location.protocol === 'file:') return 'http://127.0.0.1:5000';
+    if (window.location.port === '5000') return '';
+    if (window.location.port === '3000') return '';
+    if (window.location.protocol === 'https:') return '';
+    return (window.location.hostname === 'localhost') ? 'http://localhost:5000' : 'http://127.0.0.1:5000';
+}
+
+const BASE_API_URL = getResolvedBaseApiUrl();
 const API_URL = `${BASE_API_URL}/api/predict`;
 const USERS_API_URL = `${BASE_API_URL}/api/users`;
 const USER_KEY = 'nust_authorized_users';
@@ -21,22 +30,35 @@ let selectedRole = ''; // Tracks chosen portal path: 'Farmer' or 'Agritex Office
 
 // Pull credentials from Central Flask API, falling back to LocalStorage
 function syncUsersFromBackend(callback) {
-    fetch(USERS_API_URL)
-        .then(res => {
-            if (!res.ok) throw new Error("API error");
-            return res.json();
-        })
-        .then(data => {
-            if (data.status === "success" && data.users) {
-                cachedUsers = data.users;
-                localStorage.setItem(USER_KEY, JSON.stringify(cachedUsers));
-            } else {
-                throw new Error("Invalid format");
-            }
-            if (callback) callback();
-        })
-        .catch(err => {
-            console.warn("Backend User DB offline. Falling back to local registry storage:", err.message);
+    const candidateUrls = [
+        USERS_API_URL,
+        '/api/users',
+        'http://127.0.0.1:5000/api/users',
+        'http://localhost:5000/api/users',
+        'http://127.0.0.1:3000/api/users',
+        'https://gyroscopic-cristiano-unpanicky.ngrok-free.dev/api/users'
+    ].filter((val, idx, self) => val && self.indexOf(val) === idx);
+
+    async function tryFetchUsers() {
+        for (const url of candidateUrls) {
+            try {
+                const res = await fetch(url, { headers: { 'ngrok-skip-browser-warning': '1' } });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.status === "success" && data.users) {
+                        cachedUsers = data.users;
+                        localStorage.setItem(USER_KEY, JSON.stringify(cachedUsers));
+                        return true;
+                    }
+                }
+            } catch(e) {}
+        }
+        return false;
+    }
+
+    tryFetchUsers().then(success => {
+        if (!success) {
+            console.warn("Backend User DB offline across candidate endpoints. Falling back to local storage.");
             const local = localStorage.getItem(USER_KEY);
             if (!local) {
                 localStorage.setItem(USER_KEY, JSON.stringify(defaultUsers));
@@ -48,8 +70,9 @@ function syncUsersFromBackend(callback) {
                     cachedUsers = defaultUsers;
                 }
             }
-            if (callback) callback();
-        });
+        }
+        if (callback) callback();
+    });
 }
 
 // Welcome screen toggle controllers
@@ -336,33 +359,45 @@ function runForecast() {
     }
     activeForecastAbort = new AbortController();
 
-    // Call REST endpoint
-    fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ward, variety, precip, heat, sand, clay }),
-        signal: activeForecastAbort.signal
-    })
-    .then(res => {
-        if (!res.ok) {
-            return res.json().then(err => { throw new Error(err.message || "CORS/API error"); });
+    const candidateUrls = [
+        API_URL,
+        '/api/predict',
+        'http://127.0.0.1:5000/api/predict',
+        'http://localhost:5000/api/predict',
+        'http://127.0.0.1:3000/api/predict',
+        'http://localhost:3000/api/predict',
+        'https://gyroscopic-cristiano-unpanicky.ngrok-free.dev/api/predict'
+    ].filter((val, idx, self) => val && self.indexOf(val) === idx);
+
+    async function executePrediction() {
+        for (const url of candidateUrls) {
+            try {
+                const res = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "1" },
+                    body: JSON.stringify({ ward, variety, precip, heat, sand, clay }),
+                    signal: activeForecastAbort.signal
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.forecast) {
+                        updateDashboardUI(data.forecast);
+                        return true;
+                    }
+                }
+            } catch (err) {
+                if (err.name === 'AbortError') return true;
+            }
         }
-        return res.json();
-    })
-    .then(data => {
-        if (data && data.forecast) {
-            updateDashboardUI(data.forecast);
+        return false;
+    }
+
+    executePrediction().then(success => {
+        if (!success && !activeForecastAbort.signal.aborted) {
+            console.warn("Backend REST API offline or blocked across candidate endpoints. Executing browser-side biophysical math fallback.");
+            const localForecast = computeLocalForecast(ward, variety, precip, heat, sand, clay);
+            updateDashboardUI(localForecast);
         }
-    })
-    .catch(err => {
-        // If aborted by user input, ignore completely (do NOT trigger offline fallback)
-        if (err.name === 'AbortError') {
-            return;
-        }
-        console.warn("Backend REST API offline or blocked. Executing browser-side biophysical math fallback:", err.message);
-        // Fallback calculations to guarantee standalone preview
-        const localForecast = computeLocalForecast(ward, variety, precip, heat, sand, clay);
-        updateDashboardUI(localForecast);
     });
 }
 

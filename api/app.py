@@ -15,15 +15,17 @@ def handle_preflight():
     if request.method == 'OPTIONS':
         res = app.make_default_options_response()
         res.headers['Access-Control-Allow-Origin'] = '*'
-        res.headers['Access-Control-Allow-Headers'] = 'Content-Type,Authorization'
+        res.headers['Access-Control-Allow-Headers'] = 'Content-Type,Authorization,ngrok-skip-browser-warning'
         res.headers['Access-Control-Allow-Methods'] = 'GET,POST,PUT,DELETE,OPTIONS'
+        res.headers['Access-Control-Allow-Private-Network'] = 'true'
         return res
 
 @app.after_request
 def add_cors_headers(response):
     response.headers['Access-Control-Allow-Origin'] = '*'
-    response.headers['Access-Control-Allow-Headers'] = 'Content-Type,Authorization'
+    response.headers['Access-Control-Allow-Headers'] = 'Content-Type,Authorization,ngrok-skip-browser-warning'
     response.headers['Access-Control-Allow-Methods'] = 'GET,POST,PUT,DELETE,OPTIONS'
+    response.headers['Access-Control-Allow-Private-Network'] = 'true'
     response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
     return response
 
@@ -736,6 +738,32 @@ def predict():
             "status": "error",
             "message": f"Server encountered processing exception: {str(e)}"
         }, 500)
+
+# -------------------------------------------------------------
+# WEB PORTAL FRONTEND SERVING (Port 5000 Direct Access)
+# -------------------------------------------------------------
+WEB_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'web'))
+
+@app.route('/', methods=['GET'])
+@app.route('/portal', methods=['GET'])
+@app.route('/portal/', methods=['GET'])
+def serve_web_portal():
+    return send_from_directory(WEB_DIR, 'index.html')
+
+@app.route('/admin', methods=['GET'])
+@app.route('/admin/', methods=['GET'])
+def serve_admin_portal():
+    return send_from_directory(os.path.join(WEB_DIR, 'admin'), 'index.html')
+
+@app.route('/<path:filename>', methods=['GET'])
+def serve_static_web_files(filename):
+    file_path = os.path.join(WEB_DIR, filename)
+    if os.path.isfile(file_path):
+        return send_from_directory(WEB_DIR, filename)
+    admin_path = os.path.join(WEB_DIR, 'admin', filename)
+    if os.path.isfile(admin_path):
+        return send_from_directory(os.path.join(WEB_DIR, 'admin'), filename)
+    return make_cors_response({"status": "error", "message": f"Resource '{filename}' not found"}, 404)
 
 if __name__ == '__main__':
     print("NUST Biophysical Maize Yield Forecast Service running on port 5000...")

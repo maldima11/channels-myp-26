@@ -420,8 +420,33 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Health check endpoint
-  if (url === '/health' || url === '/') {
+  // USSD Callback Endpoint (/ussd or / with POST)
+  if ((url === '/ussd' || url === '/' || url === '') && req.method === 'POST') {
+    try {
+      const body = await parseRequestBody(req);
+      const sessionId = body.sessionId || body.session_id || body.SessionId || `sim-${Date.now()}`;
+      const serviceCode = body.serviceCode || body.service_code || body.ServiceCode || '*384*20#';
+      const phoneNumber = body.phoneNumber || body.phone_number || body.msisdn || body.PhoneNumber || '+263770000000';
+      const text = body.text !== undefined ? body.text : (body.Text !== undefined ? body.Text : '');
+
+      const ussdResponse = await processUssdRequest(sessionId, serviceCode, phoneNumber, text);
+
+      res.writeHead(200, {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Content-Length': Buffer.byteLength(ussdResponse)
+      });
+      res.end(ussdResponse);
+    } catch (err) {
+      console.error("USSD Processing Exception:", err);
+      const errorResponse = "END System temporarily unavailable. Please try dialing *384*20# later.";
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end(errorResponse);
+    }
+    return;
+  }
+
+  // Health check endpoint (GET /health or GET /)
+  if (url === '/health' || (url === '/' && req.method === 'GET')) {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({
       status: "online",
@@ -431,31 +456,6 @@ const server = http.createServer(async (req, res) => {
       languages: ["en", "nd"],
       port: PORT
     }));
-    return;
-  }
-
-  // USSD Callback Endpoint (/ussd)
-  if (url === '/ussd' && req.method === 'POST') {
-    try {
-      const body = await parseRequestBody(req);
-      const sessionId = body.sessionId || `sim-${Date.now()}`;
-      const serviceCode = body.serviceCode || '*384*20#';
-      const phoneNumber = body.phoneNumber || '+263770000000';
-      const text = body.text || '';
-
-      const ussdResponse = await processUssdRequest(sessionId, serviceCode, phoneNumber, text);
-
-      res.writeHead(200, {
-        'Content-Type': 'text/plain',
-        'Content-Length': Buffer.byteLength(ussdResponse)
-      });
-      res.end(ussdResponse);
-    } catch (err) {
-      console.error("USSD Processing Exception:", err);
-      const errorResponse = "END System temporarily unavailable. Please try dialing *384*20# later.";
-      res.writeHead(200, { 'Content-Type': 'text/plain' });
-      res.end(errorResponse);
-    }
     return;
   }
 

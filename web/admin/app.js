@@ -1,8 +1,17 @@
 const STORAGE_KEY = 'nust_authorized_users';
 const THEME_KEY = 'nust_portal_theme';
 const isVercelDeployment = window.location.hostname.endsWith('vercel.app');
-const activeHostName = (window.location.hostname === 'localhost') ? 'localhost' : (window.location.hostname || '127.0.0.1');
-const BASE_API_URL = isVercelDeployment ? '' : `http://${activeHostName}:5000`;
+
+function getResolvedBaseApiUrl() {
+    if (isVercelDeployment) return '';
+    if (window.location.protocol === 'file:') return 'http://127.0.0.1:5000';
+    if (window.location.port === '5000') return '';
+    if (window.location.port === '3000') return '';
+    if (window.location.protocol === 'https:') return '';
+    return (window.location.hostname === 'localhost') ? 'http://localhost:5000' : 'http://127.0.0.1:5000';
+}
+
+const BASE_API_URL = getResolvedBaseApiUrl();
 const USERS_API_URL = `${BASE_API_URL}/api/users`;
 const SMS_BROADCAST_API_URL = `${BASE_API_URL}/api/sms/broadcast`;
 const SMS_LOGS_API_URL = `${BASE_API_URL}/api/sms/logs`;
