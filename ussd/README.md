@@ -76,6 +76,13 @@ The server listens on `http://127.0.0.1:3000`:
 *   `GET /health` — Health check and supported ward metadata.
 *   `POST /ussd` — Telecom gateway callback endpoint.
 
+For the Vercel deployment, configure Africa's Talking's USSD callback URL as
+`https://<your-vercel-domain>/ussd`. Vercel routes this endpoint to the Node.js
+callback function; the standalone `node server.js` command is only for local
+development or a separate Node.js host. Opening `/ussd` in a browser should
+return `{"status":"online","service":"USSD callback"}`; this confirms the route
+is deployed, but does not test Africa's Talking's POST callback.
+
 ### D. Simulate Gateway POST via cURL
 ```bash
 # Initial Dial

@@ -137,65 +137,46 @@ function calculateBiophysicalYield(wardNum, cultivarCode, rainOption) {
 }
 
 /**
- * Asynchronous caller to Flask Prediction API with strict 1200ms latency ceiling
+ * Asynchronous caller to Prediction API with fast 800ms latency ceiling and instant fallback
+ * Supports both HTTP and HTTPS, and falls back to local biophysical engine immediately if offline
  */
 async function fetchModelPrediction(wardName, cultivarCode, precip, heat, sand, clay) {
-  return new Promise((resolve, reject) => {
-    try {
-      const url = new URL(FLASK_API_URL);
-      const postData = JSON.stringify({
-        ward: wardName,
-        variety: cultivarCode,
-        precip,
-        heat,
-        sand,
-        clay
-      });
+  try {
+    const postData = JSON.stringify({
+      ward: wardName,
+      variety: cultivarCode,
+      precip,
+      heat,
+      sand,
+      clay
+    });
 
-      const options = {
-        hostname: url.hostname,
-        port: url.port || 5000,
-        path: url.pathname,
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Content-Length': Buffer.byteLength(postData)
-        },
-        timeout: 1200 // Strict 1.2s timeout to meet telecom gateway SLAs (<2.0s)
-      };
-
-      const req = http.request(options, (res) => {
-        let body = '';
-        res.setEncoding('utf8');
-        res.on('data', chunk => body += chunk);
-        res.on('end', () => {
-          if (res.statusCode === 200) {
-            try {
-              const parsed = JSON.parse(body);
-              if (parsed && parsed.status === 'success' && parsed.forecast) {
-                resolve(parsed.forecast);
-                return;
-              }
-            } catch (e) {
-              // Parse error
-            }
-          }
-          reject(new Error(`Flask API returned status ${res.statusCode}`));
+    if (typeof fetch === 'function') {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 800);
+      try {
+        const res = await fetch(FLASK_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: postData,
+          signal: controller.signal
         });
-      });
-
-      req.on('error', err => reject(err));
-      req.on('timeout', () => {
-        req.destroy();
-        reject(new Error('Flask API connection timed out (>1200ms)'));
-      });
-
-      req.write(postData);
-      req.end();
-    } catch (err) {
-      reject(err);
+        clearTimeout(timer);
+        if (res.ok) {
+          const parsed = await res.json();
+          if (parsed && parsed.status === 'success' && parsed.forecast) {
+            return parsed.forecast;
+          }
+        }
+      } catch (err) {
+        clearTimeout(timer);
+        return null;
+      }
     }
-  });
+  } catch (err) {
+    return null;
+  }
+  return null;
 }
 
 /**
@@ -219,7 +200,7 @@ async function processUssdRequest(sessionId, serviceCode, phoneNumber, text) {
   // STEP 0: Initial Dial -> Language Selection Menu
   // -------------------------------------------------------------
   if (rawTokens.length === 0) {
-    return "CON NUST Maize Yield / Isibikezelo\nChoose Language / Khetha Ulimi:\n1. English\n2. isiNdebele";
+    return "CON Maize Yield / Isibikezelo\nChoose Language / Khetha Ulimi:\n1. English\n2. isiNdebele";
   }
 
   // Token 0 is Language
@@ -235,9 +216,9 @@ async function processUssdRequest(sessionId, serviceCode, phoneNumber, text) {
   // -------------------------------------------------------------
   if (rawTokens.length === 1) {
     if (lang === "en") {
-      return "CON NUST Maize Forecast\nEnter Umzingwane Ward (1-20):\n(e.g. 15 Esigodini, 6 Mawabeni, 12 Ntabazinduna, 1 Nswazi)";
+      return "CON Maize Forecast\nEnter Umzingwane Ward (1-20):\n(e.g. 15 Esigodini, 6 Mawabeni, 12 Ntabazinduna, 1 Nswazi)";
     } else {
-      return "CON Isibikezelo se-NUST\nFaka inombolo yewadi (1-20):\n(isib. 15 Esigodini, 6 Mawabeni, 12 Ntabazinduna, 1 Nswazi)";
+      return "CON Isibikezelo Sommbila\nFaka inombolo yewadi (1-20):\n(isib. 15 Esigodini, 6 Mawabeni, 12 Ntabazinduna, 1 Nswazi)";
     }
   }
 
@@ -344,9 +325,9 @@ async function processUssdRequest(sessionId, serviceCode, phoneNumber, text) {
   // Compose concise response strictly <= 160 GSM characters
   let response = "";
   if (lang === "en") {
-    response = `END NUST: Ward ${wardInput} (${wardData.short})\n${cultivarData.code}: Med ${forecast.med}kg/ha [${forecast.low}-${forecast.high}]\nRec: ${advisoryText}`;
+    response = `END Ward ${wardInput} (${wardData.short})\n${cultivarData.code}: Med ${forecast.med}kg/ha [${forecast.low}-${forecast.high}]\nRec: ${advisoryText}`;
   } else {
-    response = `END NUST: Wadi ${wardInput} (${wardData.short})\n${cultivarData.code}: Isivuno ${forecast.med}kg/ha [${forecast.low}-${forecast.high}]\nIseluleko: ${advisoryText}`;
+    response = `END Wadi ${wardInput} (${wardData.short})\n${cultivarData.code}: Isivuno ${forecast.med}kg/ha [${forecast.low}-${forecast.high}]\nIseluleko: ${advisoryText}`;
   }
 
   // Safety length guard: enforce 160 character boundary
@@ -358,6 +339,15 @@ async function processUssdRequest(sessionId, serviceCode, phoneNumber, text) {
   triggerFollowUpSms(phoneNumber, response);
 
   return response;
+}
+
+async function processUssdCallback(body) {
+  const sessionId = body.sessionId || body.session_id || body.SessionId || `sim-${Date.now()}`;
+  const serviceCode = body.serviceCode || body.service_code || body.ServiceCode || '*384*23171#';
+  const phoneNumber = body.phoneNumber || body.phone_number || body.msisdn || body.PhoneNumber || '+263770000000';
+  const text = body.text !== undefined ? body.text : (body.Text !== undefined ? body.Text : '');
+
+  return processUssdRequest(sessionId, serviceCode, phoneNumber, text);
 }
 
 /**
@@ -424,12 +414,7 @@ const server = http.createServer(async (req, res) => {
   if ((url === '/ussd' || url === '/' || url === '') && req.method === 'POST') {
     try {
       const body = await parseRequestBody(req);
-      const sessionId = body.sessionId || body.session_id || body.SessionId || `sim-${Date.now()}`;
-      const serviceCode = body.serviceCode || body.service_code || body.ServiceCode || '*384*20#';
-      const phoneNumber = body.phoneNumber || body.phone_number || body.msisdn || body.PhoneNumber || '+263770000000';
-      const text = body.text !== undefined ? body.text : (body.Text !== undefined ? body.Text : '');
-
-      const ussdResponse = await processUssdRequest(sessionId, serviceCode, phoneNumber, text);
+      const ussdResponse = await processUssdCallback(body);
 
       res.writeHead(200, {
         'Content-Type': 'text/plain; charset=utf-8',
@@ -450,7 +435,7 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({
       status: "online",
-      service: "NUST Maize Yield USSD Telephony Server",
+      service: "Maize Yield USSD Telephony Server",
       district: "Umzingwane District (20 Wards)",
       supported_cultivars: ["SC301", "SC436", "SC529", "SC719"],
       languages: ["en", "nd"],
@@ -534,6 +519,7 @@ if (require.main === module) {
 module.exports = {
   server,
   processUssdRequest,
+  processUssdCallback,
   calculateBiophysicalYield,
   UMZINGWANE_WARDS,
   CULTIVARS

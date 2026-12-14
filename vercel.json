@@ -6,11 +6,23 @@
       "use": "@vercel/python"
     },
     {
+      "src": "api/ussd.js",
+      "use": "@vercel/node"
+    },
+    {
       "src": "web/**",
       "use": "@vercel/static"
     }
   ],
   "routes": [
+    {
+      "src": "/ussd",
+      "dest": "api/ussd.js"
+    },
+    {
+      "src": "/api/ussd",
+      "dest": "api/ussd.js"
+    },
     {
       "src": "/api/(.*)",
       "dest": "api/app.py"
