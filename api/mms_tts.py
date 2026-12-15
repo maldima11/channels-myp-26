@@ -28,14 +28,11 @@ planting windows, and Fall Armyworm scouting), and promotes inclusive ICT4D adop
 
 import os
 import asyncio
-import edge_tts
 
 # Audio storage directories
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 AUDIO_DIR = os.path.join(BASE_DIR, "static", "audio")
 WEB_AUDIO_DIR = os.path.join(os.path.dirname(BASE_DIR), "web", "static", "audio")
-os.makedirs(AUDIO_DIR, exist_ok=True)
-os.makedirs(WEB_AUDIO_DIR, exist_ok=True)
 
 # THESIS CITATION METADATA
 RESEARCH_CITATION = {
@@ -198,11 +195,14 @@ def get_audio_filename(cultivar: str, condition: str, lang: str) -> str:
 
 async def synthesize_audio_file(text: str, voice: str, output_path: str):
     """Synthesizes text to speech using edge-tts async engine."""
+    import edge_tts
     communicate = edge_tts.Communicate(text, voice)
     await communicate.save(output_path)
 
 def generate_all_advisory_audio():
     """Pre-generates all 16 speech audio clips (4 cultivars x 2 conditions x 2 languages)."""
+    os.makedirs(AUDIO_DIR, exist_ok=True)
+    os.makedirs(WEB_AUDIO_DIR, exist_ok=True)
     loop = asyncio.new_event_loop()
     asyncio.set_event_loop(loop)
     

@@ -1,11 +1,25 @@
 from flask import Flask, request, jsonify, send_from_directory
 import json
 import os
+import sys
 import datetime
 import urllib.request
 import urllib.parse
 import base64
-import mms_tts
+
+CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+if CURRENT_DIR not in sys.path:
+    sys.path.insert(0, CURRENT_DIR)
+
+try:
+    import mms_tts
+except ImportError:
+    from api import mms_tts
+
+try:
+    import database
+except ImportError:
+    from api import database
 
 app = Flask(__name__)
 
@@ -56,25 +70,15 @@ try:
 except Exception as e:
     print(f"Notice: Trained XGBoost models could not be loaded ({e}). Using high-fidelity biophysical emulator fallback.")
 
-# Central User Account Database configuration & SQLite engine
-import sys
-CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
-if CURRENT_DIR not in sys.path:
-    sys.path.insert(0, CURRENT_DIR)
-
-try:
-    import database
-except ImportError:
-    from api import database
-
+# Central User Account Database initialization (SQLite engine)
 try:
     database.init_db()
     print("NUST Central SQLite Database initialized successfully.")
 except Exception as db_err:
     print(f"Notice: SQLite Database init warning ({db_err}). Falling back to JSON stores.")
 
-USERS_DB_FILE = os.path.join(os.path.dirname(__file__), 'users_db.json')
-SMS_LOGS_FILE = os.path.join(os.path.dirname(__file__), 'sms_logs.json')
+USERS_DB_FILE = database.USERS_JSON_FILE
+SMS_LOGS_FILE = database.SMS_JSON_FILE
 
 DEFAULT_USERS = [
     { "username": "agritex_officer", "password": "nust_maize_2026", "name": "Primary Officer", "role": "Agritex Officer", "phone": "+263771234567", "ward": "All Wards" },
@@ -232,30 +236,29 @@ def manage_users():
         except Exception as e:
             return make_cors_response({"status": "error", "message": str(e)}, 500)
 
-@app.route('/api/users/<username>', methods=['DELETE', 'OPTIONS'])
-def delete_user(username):
+@app.route('/api/health', methods=['GET', 'OPTIONS'])
+def api_health():
     if request.method == 'OPTIONS':
         return make_cors_response({"status": "ok"})
-        
-    try:
-        username = username.strip().lower()
-        success, msg = database.delete_user(username)
-        if success:
-            return make_cors_response({"status": "success", "message": msg})
-        else:
-            return make_cors_response({"status": "error", "message": msg}, 400)
-    except Exception as e:
-        return make_cors_response({"status": "error", "message": str(e)}, 500)
+    return make_cors_response({
+        "status": "online",
+        "service": "NUST Maize Yield API",
+        "models_loaded": models_loaded
+    })
 
-@app.route('/api/users/<username>', methods=['PUT', 'OPTIONS'])
-def update_user(username):
+@app.route('/api/users/<username>', methods=['PUT', 'DELETE', 'OPTIONS'])
+def modify_user(username):
     if request.method == 'OPTIONS':
         return make_cors_response({"status": "ok"})
-        
+
     try:
-        username = username.strip().lower()
-        req_data = request.get_json() or {}
-        success, msg = database.update_user(username, req_data)
+        clean_username = username.strip().lower()
+        if request.method == 'DELETE':
+            success, msg = database.delete_user(clean_username)
+        else:
+            req_data = request.get_json(silent=True) or {}
+            success, msg = database.update_user(clean_username, req_data)
+
         if success:
             return make_cors_response({"status": "success", "message": msg})
         else:

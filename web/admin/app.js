@@ -213,54 +213,70 @@ function filterUsersTable() {
     drawUsersTable(filtered);
 }
 
-async function postUserWithFallback(urlPath, method, payload) {
-    const urls = [
-        `https://gyroscopic-cristiano-unpanicky.ngrok-free.dev/api/users${urlPath || ''}`,
-        `http://127.0.0.1:5000/api/users${urlPath || ''}`,
-        `http://localhost:5000/api/users${urlPath || ''}`,
-        USERS_API_URL + (urlPath || ''),
-        `http://${window.location.hostname || 'localhost'}:5000/api/users${urlPath || ''}`
-    ].filter((v, i, a) => a.indexOf(v) === i);
+function getUserApiCandidateUrls(urlPath = '') {
+    const suffix = urlPath || '';
+    if (isVercelDeployment || window.location.protocol === 'https:') {
+        return [`${USERS_API_URL}${suffix}`];
+    }
+    return [
+        `${USERS_API_URL}${suffix}`,
+        `http://127.0.0.1:5000/api/users${suffix}`,
+        `http://localhost:5000/api/users${suffix}`,
+        `http://127.0.0.1:3000/api/users${suffix}`,
+        `http://localhost:3000/api/users${suffix}`
+    ].filter((v, i, a) => v && a.indexOf(v) === i);
+}
 
-    let lastError = null;
+async function postUserWithFallback(urlPath, method, payload) {
+    const urls = getUserApiCandidateUrls(urlPath);
+
+    let lastServerError = null;
+    let lastNetworkError = null;
     for (const url of urls) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 12000);
         try {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 3000);
-            const res = await fetch(url, {
+            const fetchOptions = {
                 method,
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload),
                 signal: controller.signal
-            });
-            clearTimeout(timer);
-            if (res.ok) {
-                const data = await res.json();
-                if (data.status === 'success') return data;
-            } else {
-                const errData = await res.json().catch(() => ({}));
-                lastError = errData.message || `Server returned ${res.status}`;
+            };
+            if (payload !== undefined && method !== 'GET' && method !== 'HEAD') {
+                fetchOptions.body = JSON.stringify(payload);
             }
+            const res = await fetch(url, fetchOptions);
+            clearTimeout(timer);
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.status === 'success') {
+                return data;
+            }
+            const msg = data.message || `Server returned HTTP ${res.status}`;
+            if (res.status >= 400 && res.status < 500) {
+                throw new Error(msg);
+            }
+            lastServerError = msg;
         } catch(e) {
-            lastError = e.message;
+            clearTimeout(timer);
+            if (e && e.name === 'AbortError') {
+                lastNetworkError = 'Request timed out while contacting the server';
+            } else if (lastServerError === null && e && e.message && !/failed to fetch|networkerror|load failed/i.test(e.message)) {
+                throw e;
+            } else {
+                lastNetworkError = (e && e.message) || 'Failed to fetch';
+            }
         }
     }
-    throw new Error(lastError || "Could not reach backend API servers");
+    throw new Error(lastServerError || lastNetworkError || "Could not reach backend API servers");
 }
 
 async function renderUsers() {
-    const candidateUrls = [
-        'https://gyroscopic-cristiano-unpanicky.ngrok-free.dev/api/users',
-        'http://127.0.0.1:5000/api/users',
-        'http://localhost:5000/api/users',
-        USERS_API_URL
-    ].filter((v, i, a) => a.indexOf(v) === i);
+    const candidateUrls = getUserApiCandidateUrls('');
 
     let usersData = null;
     for (const url of candidateUrls) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 10000);
         try {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 2500);
             const res = await fetch(url, { signal: controller.signal });
             clearTimeout(timer);
             if (res.ok) {
@@ -270,7 +286,9 @@ async function renderUsers() {
                     break;
                 }
             }
-        } catch(e) {}
+        } catch(e) {
+            clearTimeout(timer);
+        }
     }
 
     if (usersData) {
@@ -340,7 +358,16 @@ async function createUser() {
 
     if (editMode) {
         try {
-            await postUserWithFallback(`/${editUsername}`, 'PUT', { password, name, role, phone, ward });
+            const targetUsername = editUsername;
+            await postUserWithFallback(`/${encodeURIComponent(targetUsername)}`, 'PUT', { password, name, role, phone, ward });
+            // Keep localStorage cache synchronized immediately
+            const local = localStorage.getItem(STORAGE_KEY);
+            let users = local ? JSON.parse(local) : cachedUsersList;
+            users = users.map(u => (u.username || '').toLowerCase() === targetUsername.toLowerCase()
+                ? { ...u, password, name, role, phone, ward }
+                : u);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+
             finishEditForm(succ, "User updated successfully in database!");
             renderUsers();
         } catch(errObj) {
@@ -413,16 +440,11 @@ function clearForm() {
 function deleteUser(username) {
     if (!confirm(`Are you sure you want to delete user '${username}'?`)) return;
 
-    fetch(`${USERS_API_URL}/${username}`, { method: 'DELETE' })
-        .then(res => res.json())
-        .then(data => {
-            if (data.status === "success") {
-                renderUsers();
-            } else {
-                throw new Error(data.message || "Failed to delete");
-            }
+    postUserWithFallback(`/${encodeURIComponent(username)}`, 'DELETE')
+        .then(() => {
+            renderUsers();
         })
-        .catch(err => {
+        .catch(() => {
             const local = localStorage.getItem(STORAGE_KEY);
             if (local) {
                 let users = JSON.parse(local);

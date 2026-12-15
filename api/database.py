@@ -79,19 +79,29 @@ def init_db():
     ''')
     conn.commit()
 
-    # Ensure all DEFAULT_USERS are always synchronized into the SQLite database
-    for u in DEFAULT_USERS:
+    # Seed existing bundled users_db.json records without overwriting edited accounts
+    bundled_users_json = os.path.join(os.path.dirname(__file__), 'users_db.json')
+    seed_users = []
+    if os.path.exists(bundled_users_json):
+        try:
+            with open(bundled_users_json, 'r', encoding='utf-8') as f:
+                loaded_users = json.load(f)
+                if isinstance(loaded_users, list):
+                    seed_users.extend(loaded_users)
+        except Exception as e:
+            print(f"[Database Init Warning] Could not read bundled users_db.json ({e}).")
+    seed_users.extend(DEFAULT_USERS)
+
+    # Ensure default/seeded users exist without overwriting user-edited login details
+    for u in seed_users:
+        uname = u.get('username', '').strip().lower()
+        if not uname:
+            continue
         cursor.execute('''
-            INSERT INTO users (username, password, name, role, phone, ward)
+            INSERT OR IGNORE INTO users (username, password, name, role, phone, ward)
             VALUES (?, ?, ?, ?, ?, ?)
-            ON CONFLICT(username) DO UPDATE SET
-                password=excluded.password,
-                name=excluded.name,
-                role=excluded.role,
-                phone=excluded.phone,
-                ward=excluded.ward
         ''', (
-            u.get('username', '').strip().lower(),
+            uname,
             u.get('password', '').strip(),
             u.get('name', '').strip(),
             u.get('role', 'Farmer').strip(),

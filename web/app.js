@@ -28,21 +28,28 @@ const defaultUsers = [
 let cachedUsers = [];
 let selectedRole = ''; // Tracks chosen portal path: 'Farmer' or 'Agritex Officer'
 
+function getPortalApiCandidateUrls(apiPath) {
+    if (isVercelDeployment || window.location.protocol === 'https:') {
+        return [`${BASE_API_URL}${apiPath}`];
+    }
+    return [
+        `${BASE_API_URL}${apiPath}`,
+        `http://127.0.0.1:5000${apiPath}`,
+        `http://localhost:5000${apiPath}`,
+        `http://127.0.0.1:3000${apiPath}`,
+        `http://localhost:3000${apiPath}`,
+        apiPath
+    ].filter((val, idx, self) => val && self.indexOf(val) === idx);
+}
+
 // Pull credentials from Central Flask API, falling back to LocalStorage
 function syncUsersFromBackend(callback) {
-    const candidateUrls = [
-        USERS_API_URL,
-        '/api/users',
-        'http://127.0.0.1:5000/api/users',
-        'http://localhost:5000/api/users',
-        'http://127.0.0.1:3000/api/users',
-        'https://gyroscopic-cristiano-unpanicky.ngrok-free.dev/api/users'
-    ].filter((val, idx, self) => val && self.indexOf(val) === idx);
+    const candidateUrls = getPortalApiCandidateUrls('/api/users');
 
     async function tryFetchUsers() {
         for (const url of candidateUrls) {
             try {
-                const res = await fetch(url, { headers: { 'ngrok-skip-browser-warning': '1' } });
+                const res = await fetch(url);
                 if (res.ok) {
                     const data = await res.json();
                     if (data.status === "success" && data.users) {
@@ -119,28 +126,19 @@ async function attemptLogin() {
         return;
     }
 
-    const candidateUrls = [
-        AUTH_LOGIN_API_URL,
-        'http://127.0.0.1:5000/api/auth/login',
-        'http://localhost:5000/api/auth/login',
-        'http://127.0.0.1:3000/api/auth/login',
-        'http://localhost:3000/api/auth/login',
-        'https://gyroscopic-cristiano-unpanicky.ngrok-free.dev/api/auth/login',
-        '/api/auth/login'
-    ].filter((val, idx, self) => val && self.indexOf(val) === idx);
+    const candidateUrls = getPortalApiCandidateUrls('/api/auth/login');
 
     let authenticated = false;
     let authErrorMessage = '';
 
     for (const url of candidateUrls) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 10000);
         try {
-            const controller = new AbortController();
-            const timeout = setTimeout(() => controller.abort(), 2000);
             const res = await fetch(url, {
                 method: "POST",
                 headers: { 
-                    "Content-Type": "application/json",
-                    "ngrok-skip-browser-warning": "1"
+                    "Content-Type": "application/json"
                 },
                 body: JSON.stringify({ username: user, password: pass }),
                 signal: controller.signal
@@ -153,8 +151,10 @@ async function attemptLogin() {
                 break;
             } else if (data.status === "error" && data.message) {
                 authErrorMessage = data.message;
+                if (res.status === 401) break;
             }
         } catch (e) {
+            clearTimeout(timeout);
             // Try next candidate
         }
     }
@@ -359,22 +359,14 @@ function runForecast() {
     }
     activeForecastAbort = new AbortController();
 
-    const candidateUrls = [
-        API_URL,
-        '/api/predict',
-        'http://127.0.0.1:5000/api/predict',
-        'http://localhost:5000/api/predict',
-        'http://127.0.0.1:3000/api/predict',
-        'http://localhost:3000/api/predict',
-        'https://gyroscopic-cristiano-unpanicky.ngrok-free.dev/api/predict'
-    ].filter((val, idx, self) => val && self.indexOf(val) === idx);
+    const candidateUrls = getPortalApiCandidateUrls('/api/predict');
 
     async function executePrediction() {
         for (const url of candidateUrls) {
             try {
                 const res = await fetch(url, {
                     method: "POST",
-                    headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "1" },
+                    headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ ward, variety, precip, heat, sand, clay }),
                     signal: activeForecastAbort.signal
                 });
