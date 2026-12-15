@@ -34,3 +34,5 @@ api/__pycache__/
 **/.DS_Store
 .idea/
 .vscode/
+# Oberon (out-of-context telemetry, postmortems, raw blobs)
+.oberon/

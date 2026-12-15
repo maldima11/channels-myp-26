@@ -111,6 +111,7 @@ async function runInteractiveSimulator() {
   console.log("FEATURE PHONE USSD SIMULATOR (Umzingwane District)");
   console.log("Simulating: Nokia 105 / Itel 2160 on Econet/NetOne GSM");
   console.log("Dial code:  *384*20#");
+  console.log("Languages:  Press 1 for English | Cofa 2 ukusebenzisa isiNdebele");
   console.log("Type 'quit' or 'exit' at any time to leave simulator.");
   console.log("========================================================\n");
 
@@ -125,23 +126,38 @@ async function runInteractiveSimulator() {
     const isCon = response.startsWith("CON ");
     const isEnd = response.startsWith("END ");
     const screenBody = response.replace(/^(CON|END)\s+/, '');
+    const isNdebele = sessionTokens[0] === '2';
+
+    const screenStatus = isNdebele
+      ? (isEnd ? "ISESHO SIPHELILE (END)" : "LINDELA UKUFAKA (CON)")
+      : (isEnd ? "SESSION ENDED (END)" : "AWAITING INPUT (CON)");
 
     console.log("\n+------------------------------------------------------+");
-    console.log(`| [SCREEN] ${isEnd ? "SESSION ENDED (END)" : "AWAITING INPUT (CON)"} [${response.length}/160 chars]`);
+    console.log(`| [SCREEN] ${screenStatus} [${response.length}/160 chars]`);
+    if (sessionTokens.length > 0) {
+      console.log(`| Ulimi / Language: ${isNdebele ? "isiNdebele (nd)" : "English (en)"}`);
+    }
     console.log("+------------------------------------------------------+");
     console.log(screenBody);
     console.log("+------------------------------------------------------+");
 
     if (isEnd) {
-      console.log(`[SMS Delivery] Advisory dispatched to ${phone}\n`);
+      const smsNotice = isNdebele
+        ? `[Ukuthunyelwa kwe-SMS] Iseluleko sithunyelwe ku-${phone}\n`
+        : `[SMS Delivery] Advisory dispatched to ${phone}\n`;
+      console.log(smsNotice);
       rl.close();
       return;
     }
 
-    rl.question("\nEnter Keypad Input: ", (input) => {
+    const promptText = isNdebele
+      ? "\nFaka Okukhethileyo (Keypad): "
+      : "\nEnter Keypad Input: ";
+
+    rl.question(promptText, (input) => {
       const clean = input.trim();
       if (clean.toLowerCase() === 'quit' || clean.toLowerCase() === 'exit') {
-        console.log("Simulator closed.");
+        console.log(isNdebele ? "Isilingisi sivaliwe." : "Simulator closed.");
         rl.close();
         return;
       }

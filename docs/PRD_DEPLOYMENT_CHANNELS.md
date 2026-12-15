@@ -36,7 +36,7 @@ All four channels communicate with a unified, high-performance biophysical compu
                                   |             |                        |            |
                                   |   +---------+---------+              |            |
                                   |   | Meta MMS TTS      |              |            |
-                                  |   | (Ndebele & Shona) |              |            |
+                                  |   | (Ndebele & En)    |              |            |
                                   |   +-------------------+              |            |
                                   +-------------^------------------------^------------+
                                                 |                        |
@@ -56,7 +56,7 @@ All four channels communicate with a unified, high-performance biophysical compu
 ### Shared Core Services
 - **Flask REST API (`/api/`)**: Evaluates biophysical yield projections, crop calendar schedules, and soil nutrient balancing.
 - **Centralized Authentication (`/api/auth/*`)**: Role-based access control (Admin, Agritex Officer, Farmer) authenticated against central SQLite database.
-- **Speech Synthesis Engine (`/api/tts`)**: Meta MMS (Massive Multilingual Speech) VITS neural checkpoints generating natural-language wav audio in **isiNdebele** (`nde`) and **chiShona** (`sna`).
+- **Speech Synthesis Engine (`/api/tts`)**: Meta MMS (Massive Multilingual Speech) VITS neural checkpoints generating natural-language wav audio in **isiNdebele** (`nde`) and **English** (`en`).
 - **Telemetry & Audit Registry**: Unified logging for farm queries, ward-level advisory trends, and broadcast metrics.
 
 ---
@@ -77,7 +77,7 @@ All four channels communicate with a unified, high-performance biophysical compu
 2. **Yield Quantile Distribution Visualizer:**
    - Visual distribution rendering of $q_{10}$ (Adverse), $q_{50}$ (Expected Median), and $q_{90}$ (Optimal Potential) yield in t/ha.
 3. **Bilingual Audio Advisory Player:**
-   - Dedicated Audio Recommendation Console with native HTML5 audio waveform controls, voice language selector (Ndebele / Shona), dynamic playback speed, and download capability.
+   - Dedicated Audio Recommendation Console with native HTML5 audio waveform controls, voice language selector (isiNdebele / English), dynamic playback speed, and download capability.
 4. **Vector Report Generation Engine:**
    - Embedded jsPDF and html2pdf client-side rendering engine generating branded advisory dossiers with NUST seal, ward coordinates, agronomic timeline, and sign-off fields.
 5. **Administrative Console (`/admin`):**
@@ -135,10 +135,9 @@ All four channels communicate with a unified, high-performance biophysical compu
 ```
 [User Dials *384#]
     |
-    +--> 1. Select Language / Khetha Ulimi / Sarudza Mutauro
+    +--> 1. Select Language / Khetha Ulimi
     |        |-- 1. English
     |        |-- 2. isiNdebele
-    |        |-- 3. chiShona
     |
     +--> 2. Select Ward in Umzingwane
     |        |-- 1. Ward 1 (Esigodini)
@@ -172,9 +171,8 @@ All four channels communicate with a unified, high-performance biophysical compu
 1. **Targeted Ward Segmentation:**
    - Agritex operators can filter broadcasts by specific wards (e.g., Ward 5 only) or issue district-wide alerts.
 2. **Multilingual Template Engine:**
-   - Pre-formatted dynamic templates in English, isiNdebele, and chiShona:
+   - Pre-formatted dynamic templates in English and isiNdebele:
      - *Ndebele:* `NUST AgriAlert: Isixwayiso sesomiso Ward 5. Linyelani umumbu we SC513. Faka umquba ekuqaleni kweviki.`
-     - *Shona:* `NUST AgriAlert: Yambiro yekusanaya kwemvura Ward 5. Dyai mbeu ye SC513. Isai fotereza pakutanga kwevhiki.`
 3. **Delivery Status & Audit Logging:**
    - Real-time logging of phone numbers, ward associations, carrier dispatch status (`Delivered`, `Sent`, `Pending`), and error auditing.
 

@@ -68,16 +68,12 @@ const WARD_DEFAULTS = {
   "Ward 20 (Mulungwane)":         { base: "Ward 20", precip: 0.48, heat: 0.35, sand: 66, clay: 20 }
 };
 
-// MULTILINGUAL SPEECH (MMS) ADVISORY CORPUS (Meta MMS VITS Models: nde, sna, en)
+// MULTILINGUAL SPEECH (MMS) ADVISORY CORPUS (Meta MMS VITS Models: nde, en)
 const MMS_ADVISORY_TEXTS = {
   SC301: {
     nde: {
       drought: "I-SC301 yinhlobo ekhula masinya kakhulu (amalanga ayi-110). Iyakwazi ukuphunyuka esomisweni. Isixwayiso sesomiso: Hlwanyelani masinya ekupheleni kukaLwezi, lisebenzise imisele ye-tied ridges lokufulela umhlabathi ngotshani.",
       standard: "I-SC301 yinhlobo ekhula masinya kakhulu emalangeni ayi-110. Isibikezelo sesikhathi esihle: Isivuno sithembisa ukuba sihle. Hlwanyelani ngesikhathi, liqede ukuhlakula ngeviki lesine, njalo lihlole izibungu ze-Fall Armyworm."
-    },
-    sna: {
-      drought: "Mbeu ye-SC301 inokurumidza kuibva mumisi zana negumi. Inokwanisa kupukunyuka mukusanaya kwemvura. Yambiro: Dyirai pakupera kwaMbudzi, shandisai migero ye-tied ridges nekufukidza ivhu kuchengetedza unyoro.",
-      standard: "Mbeu ye-SC301 inokurumidza kuibva mumisi zana negumi. Mwaka wakanaka: Goho rinotarisirwa kuva rakanaka chose. Dyirai nenguva, pedzai kusakura svondo rechina risati rapfuura, uye chenjererai makonye e-Fall Armyworm."
     },
     en: {
       drought: "SC301 is an ultra-early maturing variety (110 days) with high drought escape capability. Critical drought warning: Plant late November, adopt tied ridges and mulch with organic residues.",
@@ -89,10 +85,6 @@ const MMS_ADVISORY_TEXTS = {
       drought: "I-SC436 yinhlobo ekhula ngokuphangisa emalangeni ayi-120. Isebenza kuhle ezindaweni ezilezulu eliphakathi. Isixwayiso: Fakani umquba nge-micro-dosing njalo ligcine umswakama enhlabathini.",
       standard: "I-SC436 yinhlobo ekhula ngokuphangisa emalangeni ayi-120. Isivuno sithembisa ukuba sihle kakhulu. Gcinani izikhala ezifaneleyo phakathi kwezitshalo ukuze lithole isivuno esiphezulu."
     },
-    sna: {
-      drought: "Mbeu ye-SC436 inokurumidza kuibva mumisi zana nemakumi maviri. Inoshanda zvakanaka mumatunhu ane mvura yepakati nepashoma. Yambiro: Isai fetereza nenzira ye-micro-dosing kuchengetedza zvirimwa.",
-      standard: "Mbeu ye-SC436 inokurumidza kuibva mumisi zana nemakumi maviri. Mwaka wakanaka: Goho riri kuratidza kunaka kwazvo. Teverai zviratidzo zvekupatsanura mbeu zvakanaka."
-    },
     en: {
       drought: "SC436 is an early maturing variety (120 days) reliable in low-to-medium rainfall zones. Drought warning: Apply micro-dosing fertilizer and preserve soil moisture.",
       standard: "SC436 is an early maturing variety (120 days). Standard season advisory: Strong yield potential. Maintain recommended planting density for peak harvest."
@@ -103,10 +95,6 @@ const MMS_ADVISORY_TEXTS = {
       drought: "I-SC529 yinhlobo ekhula ngokulingeneyo emalangeni ayi-135. Ludinga umswakama oweneleyo. Nxa izulu lilutshwana, fulelani ngotshani obunengi njalo lisebenzise imisele yokubamba amanzi.",
       standard: "I-SC529 yinhlobo ekhula ngokulingeneyo emalangeni ayi-135. Ilempumela ephezulu kakhulu nxa kulezulu elizwakalayo. Fakani umquba wesibili ngesikhathi esifaneleyo."
     },
-    sna: {
-      drought: "Mbeu ye-SC529 inotora nguva yepakati (misi zana nemakumi matatu nemashanu). Inoda unyoro hwakakwana. Kana mvura iri shoma, fukidzai ivhu uye cherai migero inobata mvura muminda.",
-      standard: "Mbeu ye-SC529 inotora nguva yepakati (misi zana nemakumi matatu nemashanu). Inopa goho repamusoro-soro kana mvura yanaya zvakanaka. Isai fetereza yepamusoro nenguva yakakodzera."
-    },
     en: {
       drought: "SC529 is a medium-maturing variety (135 days) with high yield capacity under adequate moisture. Drought alert: Mulch heavily and dig infiltration pits to sustain the crop.",
       standard: "SC529 is a medium-maturing variety (135 days). Standard season advisory: Excellent yield potential. Apply top-dressing fertilizer timely for maximum cob filling."
@@ -116,10 +104,6 @@ const MMS_ADVISORY_TEXTS = {
     nde: {
       drought: "I-SC719 yinhlobo edinga isikhathi eside (amalanga adlula 145). Isomiso silakho ukubangela ukwehluleka kwesivuno. Kumele lilime ngezindlela zokubamba amanzi kuphela loba licabange ngokutshala ezikhula masinya.",
       standard: "I-SC719 yinhlobo yebanga elide eletha isivuno esikhulu kakhulu (amalanga adlula 145). Isivuno silindeleke ukuthi siphezulu kakhulu. Hlwanyelani masinya ngenyanga kaLwezi."
-    },
-    sna: {
-      drought: "Mbeu ye-SC719 inononoka kuibva (misi inodarika zana nemakumi mana nemashanu). Kusanaya kwemvura kunogona kuderedza goho zvikuru. Shandisai unyanzvi hwekuchengetedza mvura chose.",
-      standard: "Mbeu ye-SC719 inopa goho guru kwazvo (misi inodarika zana nemakumi mana nemashanu). Mwaka wakanaka: Goho guru rinotarisirwa. Dyirai nenguva yekutanga kwaMbudzi."
     },
     en: {
       drought: "SC719 is a long-season high-yield variety (145+ days). Severe drought warning: Crop failure risk is high under low moisture. Employ total moisture harvesting or consider early maturity.",
@@ -1522,18 +1506,6 @@ Security Signature: Authorized Agritex Officer System Log Verification
                   </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={[styles.mmsLangTab, audioLang === 'sna' && styles.mmsLangTabActive]}
-                  onPress={() => {
-                    if (isPlayingAudio) handleToggleAudio('sna');
-                    else setAudioLang('sna');
-                  }}
-                  activeOpacity={0.8}
-                >
-                  <Text style={[styles.mmsLangTabText, audioLang === 'sna' && styles.mmsLangTabTextActive]}>
-                    chiShona
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
                   style={[styles.mmsLangTab, audioLang === 'en' && styles.mmsLangTabActive]}
                   onPress={() => {
                     if (isPlayingAudio) handleToggleAudio('en');
@@ -1550,7 +1522,7 @@ Security Signature: Authorized Agritex Officer System Log Verification
               {/* Vernacular Spoken Text Box */}
               <View style={[styles.mmsTextBox, isLightTheme && styles.mmsTextBoxLight]}>
                 <Text style={[styles.mmsTextLangLabel, isLightTheme && styles.mmsTextLangLabelLight]}>
-                  {audioLang === 'nde' ? 'Iseluleko nge-Sindebele (Matabeleland South):' : (audioLang === 'sna' ? 'Kurudziro ne-ChiShona:' : 'English Advisory Translation:')}
+                  {audioLang === 'nde' ? 'Iseluleko nge-Sindebele (Matabeleland South):' : 'English Advisory Translation:'}
                 </Text>
                 <Text style={[styles.mmsTextContent, isLightTheme && styles.mmsTextContentLight]}>
                   {getCurrentAdvisoryText()}
@@ -1590,7 +1562,7 @@ Security Signature: Authorized Agritex Officer System Log Verification
                   <TouchableOpacity
                     style={[
                       styles.mmsPrimaryPlayBtn,
-                      isPlayingAudio ? styles.mmsPrimaryPlayBtnActive : (audioLang === 'nde' ? styles.mmsPlayBtnNde : styles.mmsPlayBtnSna)
+                      isPlayingAudio ? styles.mmsPrimaryPlayBtnActive : (audioLang === 'nde' ? styles.mmsPlayBtnNde : styles.mmsPlayBtnEn)
                     ]}
                     onPress={() => handleToggleAudio(audioLang)}
                     activeOpacity={0.85}
@@ -1603,7 +1575,7 @@ Security Signature: Authorized Agritex Officer System Log Verification
                         ? 'Pause' 
                         : (isAudioPaused 
                             ? 'Resume' 
-                            : (audioLang === 'nde' ? 'Lalela' : (audioLang === 'sna' ? 'Teerera' : 'Play')))}
+                            : (audioLang === 'nde' ? 'Lalela' : 'Play'))}
                     </Text>
                   </TouchableOpacity>
 
@@ -1629,7 +1601,7 @@ Security Signature: Authorized Agritex Officer System Log Verification
                   <View style={[styles.mmsStatusDot, isPlayingAudio && styles.mmsStatusDotActive]} />
                   <Text style={[styles.mmsStatusLabel, isLightTheme && styles.mmsStatusLabelLight]}>
                     {isPlayingAudio 
-                      ? `Playing Spoken Advisory (${audioLang === 'nde' ? 'isiNdebele' : (audioLang === 'sna' ? 'chiShona' : 'English')})`
+                      ? `Playing Spoken Advisory (${audioLang === 'nde' ? 'isiNdebele' : 'English'})`
                       : (isAudioPaused ? 'Audio paused • Tap Resume' : 'Ready to play • MMS Offline')}
                   </Text>
                 </View>

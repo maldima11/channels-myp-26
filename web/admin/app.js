@@ -781,10 +781,6 @@ const ADMIN_MMS_CORPUS = {
             drought: "I-SC301 yinhlobo ekhula masinya kakhulu (amalanga ayi-120). Ilungele kakhulu izulu elilutshwana. Hlwanyelani masinya njalo lisebenzise izifundo zokonga amanzi.",
             standard: "I-SC301 yinhlobo ekhula masinya (amalanga ayi-120). Isivuno silindeleke ukuthi sibe sihle kakhulu ngaphansi kwezulu elijwayelekileyo. Fakani umquba ngesikhathi."
         },
-        sna: {
-            drought: "Mbeu ye-SC301 inokurumidza kuibva (misi zana nemakumi maviri). Yakanakira zvikuru mwaka une mvura shoma. Dyirai nekukasika uye shandisai migero yekuchengetedza unyoro.",
-            standard: "Mbeu ye-SC301 inokurumidza kuibva (misi zana nemakumi maviri). Goho rinotarisirwa kuve rakanaka chaizvo mumwaka wakanaka. Isai fetereza nenguva."
-        },
         en: {
             drought: "SC301 is an ultra-early maturity variety (120 days). Highly resilient under low rainfall. Plant early with tied ridges to maximize moisture conservation.",
             standard: "SC301 is an ultra-early maturity variety (120 days). Strong yield potential under standard seasonal rainfall. Apply basal and top-dressing on schedule."
@@ -794,10 +790,6 @@ const ADMIN_MMS_CORPUS = {
         nde: {
             drought: "I-SC436 yinhlobo ekhula ngokushesha (amalanga ayi-130). Ilesivuno esihle ngaphansi kokutshisa. Fulelani ngotshani ematsheni ukuze libambe umswakama.",
             standard: "I-SC436 yinhlobo ekhula masinya (amalanga ayi-130). Isivuno silindeleke ukuthi sihlale siphezulu kakhulu. Qaphelani izilokazane ezifana le-fall armyworm masinya."
-        },
-        sna: {
-            drought: "Mbeu ye-SC436 inokurumidza kuibva (misi zana nemakumi matatu). Inopa goho rakanaka nekupisa. Fukidzai ivhu neuswa kuitira kuchengetedza mwando muminda.",
-            standard: "Mbeu ye-SC436 inokurumidza kuibva (misi zana nemakumi matatu). Goho rinotarisirwa kuve guru chose. Ongororai chipfukuto che-fall armyworm nenguva."
         },
         en: {
             drought: "SC436 is an early-maturing hybrid (130 days). Excellent heat tolerance. Mulching and minimum tillage are advised to preserve topsoil moisture.",
@@ -809,10 +801,6 @@ const ADMIN_MMS_CORPUS = {
             drought: "I-SC529 yinhlobo ekhula ngokulingeneyo emalangeni ayi-135. Ludinga umswakama oweneleyo. Nxa izulu lilutshwana, fulelani ngotshani obunengi njalo lisebenzise imisele yokubamba amanzi.",
             standard: "I-SC529 yinhlobo ekhula ngokulingeneyo emalangeni ayi-135. Ilempumela ephezulu kakhulu nxa kulezulu elizwakalayo. Fakani umquba wesibili ngesikhathi esifaneleyo."
         },
-        sna: {
-            drought: "Mbeu ye-SC529 inotora nguva yepakati (misi zana nemakumi matatu nemashanu). Inoda unyoro hwakakwana. Kana mvura iri shoma, fukidzai ivhu uye cherai migero inobata mvura muminda.",
-            standard: "Mbeu ye-SC529 inotora nguva yepakati (misi zana nemakumi matatu nemashanu). Inopa goho repamusoro-soro kana mvura yanaya zvakanaka. Isai fetereza yepamusoro nenguva yakakodzera."
-        },
         en: {
             drought: "SC529 is a medium-maturing variety (135 days) with high yield capacity under adequate moisture. Drought alert: Mulch heavily and dig infiltration pits to sustain the crop.",
             standard: "SC529 is a medium-maturing variety (135 days). Standard season advisory: Excellent yield potential. Apply top-dressing fertilizer timely for maximum cob filling."
@@ -822,10 +810,6 @@ const ADMIN_MMS_CORPUS = {
         nde: {
             drought: "I-SC719 yinhlobo edinga isikhathi eside (amalanga adlula 145). Isomiso silakho ukubangela ukwehluleka kwesivuno. Kumele lilime ngezindlela zokubamba amanzi kuphela loba licabange ngokutshala ezikhula masinya.",
             standard: "I-SC719 yinhlobo yebanga elide eletha isivuno esikhulu kakhulu (amalanga adlula 145). Isivuno silindeleke ukuthi siphezulu kakhulu. Hlwanyelani masinya ngenyanga kaLwezi."
-        },
-        sna: {
-            drought: "Mbeu ye-SC719 inononoka kuibva (misi inodarika zana nemakumi mana nemashanu). Kusanaya kwemvura kunogona kuderedza goho zvikuru. Shandisai unyanzvi hwekuchengetedza mvura chose.",
-            standard: "Mbeu ye-SC719 inopa goho guru kwazvo (misi inodarika zana nemakumi mana nemashanu). Mwaka wakanaka: Goho guru rinotarisirwa. Dyirai nenguva yekutanga kwaMbudzi."
         },
         en: {
             drought: "SC719 is a long-season high-yield variety (145+ days). Severe drought warning: Crop failure risk is high under low moisture. Employ total moisture harvesting or consider early maturity.",
@@ -838,10 +822,10 @@ let adminAudioLang = 'nde';
 let isAdminAudioPlaying = false;
 
 function setAdminAudioLang(lang) {
-    adminAudioLang = lang;
-    ['nde', 'sna', 'en'].forEach(l => {
+    adminAudioLang = lang === 'en' ? 'en' : 'nde';
+    ['nde', 'en'].forEach(l => {
         const tab = document.getElementById(`admin-audio-tab-${l}`);
-        if (tab) tab.classList.toggle('active', l === lang);
+        if (tab) tab.classList.toggle('active', l === adminAudioLang);
     });
     const audioEl = document.getElementById("admin-audio-element");
     if (audioEl) {
@@ -868,9 +852,7 @@ function updateAdminAudioScript() {
     if (scriptBox) {
         const langBadge = adminAudioLang === 'nde' 
             ? '<strong style="color: #34d399;">[isiNdebele]:</strong> ' 
-            : (adminAudioLang === 'sna' 
-                ? '<strong style="color: #818cf8;">[chiShona]:</strong> ' 
-                : '<strong style="color: #cbd5e1;">[English]:</strong> ');
+            : '<strong style="color: #cbd5e1;">[English]:</strong> ';
         scriptBox.innerHTML = `${langBadge}${textData}`;
     }
 
@@ -968,7 +950,7 @@ function updateAdminAudioPlayBtn() {
         if (btn) btn.classList.add("playing");
     } else {
         if (icon) icon.innerText = "▶";
-        const langText = adminAudioLang === 'nde' ? "Play in Ndebele" : (adminAudioLang === 'sna' ? "Play in Shona" : "Play in English");
+        const langText = adminAudioLang === 'nde' ? "Play in Ndebele" : "Play in English";
         if (label) label.innerText = langText;
         if (btn) btn.classList.remove("playing");
     }

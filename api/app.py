@@ -264,7 +264,7 @@ def update_user(username):
         return make_cors_response({"status": "error", "message": str(e)}, 500)
 
 # -------------------------------------------------------------
-# MULTILINGUAL SPEECH SYNTHESIS (MMS TTS) ROUTES (SHONA & NDEBELE)
+# MULTILINGUAL SPEECH SYNTHESIS (MMS TTS) ROUTES (NDEBELE & ENGLISH)
 # -------------------------------------------------------------
 @app.route('/static/audio/<path:filename>', methods=['GET'])
 def serve_audio(filename):
@@ -709,7 +709,7 @@ def predict():
 
         # Multilingual Meta MMS Speech Advisory payloads & audio links
         mms_payload_nde = mms_tts.get_advisory_payload(variety, precip, 'nde')
-        mms_payload_sna = mms_tts.get_advisory_payload(variety, precip, 'sna')
+        mms_payload_en = mms_tts.get_advisory_payload(variety, precip, 'en')
 
         return make_cors_response({
             "status": "success",
@@ -726,7 +726,7 @@ def predict():
                 "advisory": advisory,
                 "mms_audio": {
                     "nde": mms_payload_nde,
-                    "sna": mms_payload_sna,
+                    "en": mms_payload_en,
                     "citation": mms_tts.RESEARCH_CITATION
                 },
                 "engine": "XGBoost Quantile Model (Option B - Flask API Connected)" if models_loaded else "Biophysical Emulation (Flask API Connected)"

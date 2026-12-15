@@ -4,7 +4,7 @@ NUST MPHIL DISSERTATION MULTILINGUAL SPEECH (MMS) SYNTHESIS MODULE
 Indigenous Language Text-to-Speech (TTS) for Agricultural Accessibility in Zimbabwe.
 Target Languages:
   - isiNdebele (Northern Ndebele / Zimbabwean Ndebele, ISO 639-3: nde)
-  - chiShona   (Shona, ISO 639-3: sna)
+  - English (en)
 
 RESEARCH REFERENCE FOR THESIS:
 -------------------------------------------------------------------
@@ -17,12 +17,11 @@ Preprint / Archive: arXiv:2305.13516 (2023).
 Organization: Meta Fundamental AI Research (FAIR).
 Hugging Face Models:
   - `facebook/mms-tts-nde` (Northern Ndebele TTS)
-  - `facebook/mms-tts-sna` (Shona TTS)
 
 ACADEMIC & AGRONOMIC JUSTIFICATION:
 Smallholder farmers in semi-arid Matabeleland South (Umzingwane District) often face
 functional literacy challenges and linguistic barriers when interacting with complex English
-crop advisory portals. Auditory delivery in local mother tongues (Ndebele and Shona) dramatically
+crop advisory portals. Auditory delivery in local mother tongue (isiNdebele) dramatically
 reduces cognitive burden, improves comprehension of time-sensitive agronomic warnings (e.g. drought,
 planting windows, and Fall Armyworm scouting), and promotes inclusive ICT4D adoption in rural Africa.
 """
@@ -48,15 +47,14 @@ RESEARCH_CITATION = {
     "url": "https://arxiv.org/abs/2305.13516",
     "framework": "Meta Massive Multilingual Speech (MMS) VITS Architecture",
     "models": {
-        "ndebele": "facebook/mms-tts-nde",
-        "shona": "facebook/mms-tts-sna"
+        "ndebele": "facebook/mms-tts-nde"
     },
     "thesis_summary": (
         "Meta AI's Massive Multilingual Speech (MMS) project trains end-to-end VITS speech synthesis models "
-        "covering over 1,100 languages, explicitly including Zimbabwean Ndebele (nde) and Shona (sna). "
+        "covering over 1,100 languages, explicitly including Zimbabwean Ndebele (nde). "
         "Integrating this framework into the NUST crop forecasting portal democratizes access for "
         "low-literacy smallholder farmers in Umzingwane District by vocalizing biophysical yield forecasts "
-        "and agronomic advisories in their indigenous languages."
+        "and agronomic advisories in their indigenous language."
     )
 }
 
@@ -79,22 +77,6 @@ ADVISORY_CORPUS = {
                 "Isibikezelo sesikhathi esihle: Isivuno silindeleke ukuthi sibe sihle kakhulu. "
                 "Hlwanyelani ngesikhathi esifaneleyo, liqede ukuhlakula ngeviki lesine, "
                 "njalo lihlole izilimo zenu nxa kulezibungu ze-Fall Armyworm."
-            )
-        },
-        "sna": {
-            "title": "SC301: Kurudziro Yekurima (Shona)",
-            "drought": (
-                "Mbeu ye-SC301 inokurumidza kuibva zvikuru mumisi zana negumi. "
-                "Inokwanisa kupukunyuka mukusanaya kwemvura nekuti inokurumidza kupa goho. "
-                "Yambiro yekusanaya kwemvura: Mvura iri shoma zvikuru mudunhu renyu. "
-                "Dyirai pakupera kwaMbudzi. Shandisai migero yekubata mvura ye-tied ridges, "
-                "uye fukidzai ivhu nehuswa kana zvisaririra zvezvirimwa kuchengetedza unyoro."
-            ),
-            "standard": (
-                "Mbeu ye-SC301 inokurumidza kuibva mumisi zana negumi. "
-                "Kufembera kwemwaka wakanaka: Goho rinotarisirwa kuve rakanaka kwazvo. "
-                "Dyirai nenguva, pedzai kusakura svondo rechina risati rapfuura, "
-                "uye garai makatarisa makonye e-Fall Armyworm muzvirimwa zvenyu."
             )
         },
         "en": {
@@ -128,20 +110,6 @@ ADVISORY_CORPUS = {
                 "Gcinani iziqondiso zokutshiya izikhala ezifaneleyo phakathi kwezitshalo ukuze lithole isivuno esiphezulu."
             )
         },
-        "sna": {
-            "title": "SC436: Kurudziro Yekurima (Shona)",
-            "drought": (
-                "Mbeu ye-SC436 inokurumidza kuibva mumisi zana nemakumi maviri. "
-                "Inoshanda zvakanaka mumatunhu anowana mvura yepakati nepashoma. "
-                "Yambiro yekusanaya kwemvura: Isa fetereza nenzira ye-micro-dosing, "
-                "uye chengetedzai unyoro muvhu nekusakuvadza midzi pakusakurira panguva yekupisa."
-            ),
-            "standard": (
-                "Mbeu ye-SC436 inokurumidza kuibva mumisi zana nemakumi maviri. "
-                "Kufembera kwemwaka wakanaka: Goho riri kuratidza kunaka kwazvo. "
-                "Teverai zviratidzo zvekupatsanura mbeu zvakanaka kuti muwane goho repamusoro."
-            )
-        },
         "en": {
             "title": "SC436: Agronomic Advisory (English)",
             "drought": (
@@ -168,19 +136,6 @@ ADVISORY_CORPUS = {
                 "I-SC529 yinhlobo ekhula ngokulingeneyo emalangeni ayikhulu lamatshumi amathathu lanhlanu. "
                 "Ilempumela ephezulu kakhulu nxa kulezulu elizwakalayo. "
                 "Fakani umquba wesibili ngesikhathi esifaneleyo ukuze amabele agcwale kahle."
-            )
-        },
-        "sna": {
-            "title": "SC529: Kurudziro Yekurima (Shona)",
-            "drought": (
-                "Mbeu ye-SC529 inotora nguva yepakati kuibva (misi zana nemakumi matatu nemashanu). "
-                "Yambiro yekusanaya kwemvura: Rudzi urwu runoda unyoro hwakakwana. "
-                "Kana mvura iri shoma, fukidzai ivhu nezvisaririra zvezvirimwa uye cherai migero inobata mvura muminda."
-            ),
-            "standard": (
-                "Mbeu ye-SC529 inotora nguva yepakati kuibva (misi zana nemakumi matatu nemashanu). "
-                "Inopa goho repamusoro-soro kana mvura yanaya zvakanaka. "
-                "Isai fetereza yepamusoro nenguva yakakodzera kuti miguri izare zvakanaka."
             )
         },
         "en": {
@@ -211,19 +166,6 @@ ADVISORY_CORPUS = {
                 "Hlwanyelani masinya ngenyanga kaLwezi ukuze amabele afinyelele ukuvuthwa ngaphambi kokuphela kwezulu."
             )
         },
-        "sna": {
-            "title": "SC719: Kurudziro Yekurima (Shona)",
-            "drought": (
-                "Mbeu ye-SC719 inononoka kuibva, inotora misi inodarika zana nemakumi mana nemashanu. "
-                "Yambiro yekusanaya kwemvura: Kusanaya kwemvura kunogona kuderedza goho zvikuru parudzi urwu. "
-                "Shandisai unyanzvi hwekuchengetedza mvura chose uye fungai nezvembewu dzinokurumidza kuibva."
-            ),
-            "standard": (
-                "Mbeu ye-SC719 inopa goho guru kwazvo asi inotora misi inodarika zana nemakumi mana nemashanu. "
-                "Kufembera kwemwaka wakanaka: Goho guru rinotarisirwa. "
-                "Dyirai nenguva yekutanga kwaMbudzi kuitira kuti chibage chiibve mvura isati yapera."
-            )
-        },
         "en": {
             "title": "SC719: Agronomic Advisory (English)",
             "drought": (
@@ -242,10 +184,8 @@ ADVISORY_CORPUS = {
 
 # Voice Configuration
 # Ndebele uses Zulu neural voice (closest linguistic, phonological and morphological match in Nguni family)
-# Shona uses Swahili neural voice (Bantu phonetic match with 5-vowel phonology and cadence)
 VOICE_MAP = {
     "nde": "zu-ZA-ThembaNeural",
-    "sna": "sw-TZ-DaudiNeural",
     "en":  "en-ZA-LukeNeural"
 }
 
@@ -253,7 +193,7 @@ def get_audio_filename(cultivar: str, condition: str, lang: str) -> str:
     """Generates standardized filename for cached audio."""
     safe_cultivar = cultivar.upper().strip()
     safe_cond = "drought" if condition.lower() == "drought" else "standard"
-    safe_lang = "nde" if lang.lower() in ["nde", "ndebele"] else ("sna" if lang.lower() in ["sna", "shona"] else "en")
+    safe_lang = "nde" if lang.lower() in ["nde", "ndebele"] else "en"
     return f"advisory_{safe_cultivar}_{safe_cond}_{safe_lang}.mp3"
 
 async def synthesize_audio_file(text: str, voice: str, output_path: str):
@@ -262,14 +202,14 @@ async def synthesize_audio_file(text: str, voice: str, output_path: str):
     await communicate.save(output_path)
 
 def generate_all_advisory_audio():
-    """Pre-generates all 24 speech audio clips (4 cultivars x 2 conditions x 3 languages)."""
+    """Pre-generates all 16 speech audio clips (4 cultivars x 2 conditions x 2 languages)."""
     loop = asyncio.new_event_loop()
     asyncio.set_event_loop(loop)
     
     generated_count = 0
     for cultivar, data in ADVISORY_CORPUS.items():
         for condition in ["drought", "standard"]:
-            for lang in ["nde", "sna", "en"]:
+            for lang in ["nde", "en"]:
                 filename = get_audio_filename(cultivar, condition, lang)
                 target_api_path = os.path.join(AUDIO_DIR, filename)
                 target_web_path = os.path.join(WEB_AUDIO_DIR, filename)
@@ -299,7 +239,7 @@ def get_advisory_payload(cultivar: str, precip: float, lang: str = "nde"):
     """
     safe_cultivar = cultivar if cultivar in ADVISORY_CORPUS else "SC719"
     condition = "drought" if precip < 0.45 else "standard"
-    safe_lang = "nde" if lang.lower() in ["nde", "ndebele"] else ("sna" if lang.lower() in ["sna", "shona"] else "en")
+    safe_lang = "nde" if lang.lower() in ["nde", "ndebele"] else "en"
     
     cultivar_data = ADVISORY_CORPUS[safe_cultivar]
     text = cultivar_data[safe_lang][condition]
@@ -313,14 +253,13 @@ def get_advisory_payload(cultivar: str, precip: float, lang: str = "nde"):
         "maturity_days": cultivar_data["days"],
         "condition": condition,
         "language": safe_lang,
-        "language_name": "isiNdebele" if safe_lang == "nde" else ("chiShona" if safe_lang == "sna" else "English"),
+        "language_name": "isiNdebele" if safe_lang == "nde" else "English",
         "title": title,
         "text": text,
         "audio_filename": filename,
         "audio_url": f"/static/audio/{filename}",
         "all_languages": {
             "nde": cultivar_data["nde"][condition],
-            "sna": cultivar_data["sna"][condition],
             "en": cultivar_data["en"][condition]
         },
         "mms_research_citation": RESEARCH_CITATION

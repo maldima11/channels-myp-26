@@ -70,7 +70,7 @@ module.exports = async function ussdHandler(req, res) {
     res.end(response);
   } catch (error) {
     console.error('USSD Processing Exception:', error);
-    const response = 'END System temporarily unavailable. Please try dialing *384*20# later.';
+    const response = 'END System unavailable / Uhlelo alusebenzi. Dial *384*20# later.';
     res.statusCode = 200;
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.setHeader('Content-Length', Buffer.byteLength(response));
